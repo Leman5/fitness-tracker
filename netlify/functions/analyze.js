@@ -4,6 +4,8 @@
 //   APP_PIN (optional, stops strangers using your key)
 const API = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_MODEL = 'google/gemma-4-31b-it:free';
+// Tried in order when the main model is busy (free models are often rate-limited by their provider).
+const DEFAULT_FALLBACKS = 'google/gemma-4-26b-a4b-it:free';
 
 const SYSTEM = `You are a careful nutrition analyst for a person in India who is losing weight.
 Estimate calories and macros for the meal described and/or shown in the photo.
@@ -27,10 +29,11 @@ function parseJSON(text) {
   return JSON.parse(text.slice(s, e + 1));
 }
 
-async function callModel({ key, model, system, text, image, wantJSON, site }) {
+async function callModel({ key, model, fallbacks, system, text, image, wantJSON, site }) {
   const content = [{ type: 'text', text }];
   if (image) content.push({ type: 'image_url', image_url: { url: image } });
   const body = { model, temperature: 0.2, max_tokens: 1500, messages: [{ role: 'system', content: system }, { role: 'user', content }] };
+  if (fallbacks.length) body.models = [model, ...fallbacks];
   if (wantJSON) body.response_format = { type: 'json_object' };
   const headers = { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'X-Title': 'Fitness Tracker' };
   if (site) headers['HTTP-Referer'] = site;
@@ -38,7 +41,10 @@ async function callModel({ key, model, system, text, image, wantJSON, site }) {
   let r = await fetch(API, { method: 'POST', headers, body: JSON.stringify(body) });
   // Some providers reject response_format; retry once without it.
   if (!r.ok && wantJSON && r.status === 400) { delete body.response_format; r = await fetch(API, { method: 'POST', headers, body: JSON.stringify(body) }); }
-  if (r.status === 429) throw Object.assign(new Error('The free AI model is busy or your daily free limit is used up. Wait a minute and try again, or enter the meal manually.'), { code: 429 });
+  if (r.status === 429) {
+    let why = ''; try { why = (await r.json()).error?.message || ''; } catch {}
+    throw Object.assign(new Error(`The free AI model is busy or your daily free limit is used up. Wait a minute and try again, or enter the meal manually.${why ? ` (OpenRouter: ${why.slice(0, 200)})` : ''}`), { code: 429 });
+  }
   if (!r.ok) throw new Error(`OpenRouter ${r.status}: ${(await r.text()).slice(0, 300)}`);
   const data = await r.json();
   if (data.error) throw new Error(`OpenRouter: ${data.error.message || 'unknown error'}`);
@@ -59,17 +65,18 @@ exports.handler = async (event) => {
   try { req = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Bad JSON' }); }
   const model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL;
   const site = process.env.URL || '';
+  const fallbacks = (process.env.OPENROUTER_FALLBACK_MODELS ?? DEFAULT_FALLBACKS).split(',').map(s => s.trim()).filter(Boolean);
 
   try {
     if (req.mode === 'coach') {
-      const tip = await callModel({ key, model, site, system: COACH, text: String(req.summary || '').slice(0, 2000) });
+      const tip = await callModel({ key, model, fallbacks, site, system: COACH, text: String(req.summary || '').slice(0, 2000) });
       return json(200, { tip: tip.trim() });
     }
     const desc = String(req.description || '').slice(0, 2000);
     const image = typeof req.image === 'string' && req.image.startsWith('data:image/') && req.image.length < 5_000_000 ? req.image : null;
     if (!desc && !image) return json(400, { error: 'Add a photo or a description.' });
     const prompt = `Meal type: ${req.meal || 'unknown'}.\nDescription: ${desc || '(none, use the photo)'}\nReturn the JSON now.`;
-    const out = parseJSON(await callModel({ key, model, site, system: SYSTEM, text: prompt, image, wantJSON: true }));
+    const out = parseJSON(await callModel({ key, model, fallbacks, site, system: SYSTEM, text: prompt, image, wantJSON: true }));
     const items = (out.items || []).map(i => ({
       name: String(i.name || 'Item'), quantity: String(i.quantity || ''),
       kcal: Math.max(0, Math.round(+i.kcal || 0)), protein_g: +(+i.protein_g || 0).toFixed(1),

@@ -1,0 +1,10 @@
+const cs = getComputedStyle(document.documentElement);
+Chart.defaults.color = cs.getPropertyValue('--mute').trim() || '#64748b';
+Chart.defaults.borderColor = cs.getPropertyValue('--line').trim() || '#e2e8f0';
+Chart.defaults.font.family = 'system-ui,sans-serif';
+Chart.defaults.maintainAspectRatio = false;
+Chart.defaults.elements.arc.borderColor = cs.getPropertyValue('--card').trim() || '#fff';
+Chart.defaults.animation.duration = 500;
+const _charts = {};
+window.draw = function (id, cfg) { if (_charts[id]) _charts[id].destroy(); _charts[id] = new Chart(document.getElementById(id), cfg); return _charts[id]; };
+window.targetLine = (n, t, label) => ({ type: 'line', label: label || 'Target', data: Array(n).fill(t), borderColor: cs.getPropertyValue('--ink').trim() || '#0f172a', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, order: 0 });

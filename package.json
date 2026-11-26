@@ -1,0 +1,2 @@
+{ "name": "fitness-tracker", "version": "1.0.0", "private": true,
+  "scripts": { "dev": "netlify dev", "test": "node test/run.js" } }

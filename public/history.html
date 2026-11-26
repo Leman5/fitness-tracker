@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f766e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Fitness"><title>History · Fitness Tracker</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header><h1>🥗 Fitness Tracker</h1><nav class="tabs"><a href="index.html"><span aria-hidden="true">📅</span>Today</a><a href="history.html" class="on" aria-current="page"><span aria-hidden="true">📊</span>History</a></nav><button class="icon" id="openSettings" title="Settings" aria-label="Settings">⚙️</button></header>
+<main>
+ <section class="card"><h2>Period</h2>
+  <div class="chips" id="ranges"></div>
+  <div class="row2" id="custom" style="margin-top:10px" hidden><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label></div>
+  <div id="rangeLbl" style="color:var(--mute);margin-top:8px;font-size:14px"></div>
+ </section>
+ <div class="kpi" id="kpi"></div>
+ <section class="card"><h2>Daily calories vs target</h2><div class="chartbox tall"><canvas id="cKcal"></canvas></div></section>
+ <div class="grid2">
+  <section class="card"><h2>Protein per day</h2><div class="chartbox"><canvas id="cProt"></canvas></div></section>
+  <section class="card"><h2>Estimated fat loss (cumulative deficit)</h2><div class="chartbox"><canvas id="cDef"></canvas></div></section>
+ </div>
+ <div class="grid2">
+  <section class="card"><h2>Macro split of calories</h2><div class="chartbox"><canvas id="cMacro"></canvas></div></section>
+  <section class="card"><h2>Average by weekday</h2><div class="chartbox"><canvas id="cWeek"></canvas></div></section>
+ </div>
+ <div class="grid2">
+  <section class="card"><h2>Calories by meal type</h2><div class="chartbox"><canvas id="cType"></canvas></div></section>
+  <section class="card"><h2>Day outcomes</h2><div class="chartbox"><canvas id="cOut"></canvas></div></section>
+ </div>
+ <section class="card"><h2>Report</h2><div class="note" id="verdict"></div><div style="margin-top:10px"><button class="btn sec" id="csv">Download CSV</button></div></section>
+ <section class="card"><h2>Day by day (tap a row)</h2><div style="overflow:auto"><table id="tbl"></table></div></section>
+</main>
+<dialog id="settingsDlg"><form method="dialog"><h2 style="margin:0;color:var(--ink)">Settings</h2>
+<div class="row2"><label>Daily calorie target<input id="sTarget" type="number" inputmode="numeric"></label><label>Protein target (g)<input id="sProtein" type="number" inputmode="numeric"></label></div>
+<label>Maintenance calories (to estimate deficit)<input id="sMaint" type="number" inputmode="numeric"></label>
+<label>App PIN (only if you set APP_PIN on Netlify)<input id="sPin" type="password" autocomplete="off"></label>
+<div class="chips"><button class="chip" id="exportBtn" type="button">Export backup</button><label class="chip" style="display:inline-block;cursor:pointer">Import backup<input id="importFile" type="file" accept=".json" hidden></label><button class="chip" id="seedBtn" type="button">Add my past meals (26 Oct–21 Nov)</button><button class="chip" id="wipeBtn" type="button" style="color:var(--over)">Delete all</button></div>
+<div class="actions" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" id="closeSettings">Close</button><button class="btn" id="saveSettings">Save</button></div></form></dialog>
+<script src="vendor/chart.umd.js"></script><script src="js/store.js"></script><script src="js/ui.js"></script><script src="js/charts.js"></script><script src="js/history.js"></script></body></html>

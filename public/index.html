@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f766e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Fitness"><title>Today · Fitness Tracker</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header><h1>🥗 Fitness Tracker</h1><nav class="tabs"><a href="index.html" class="on" aria-current="page"><span aria-hidden="true">📅</span>Today</a><a href="history.html"><span aria-hidden="true">📊</span>History</a></nav><button class="icon" id="openSettings" title="Settings" aria-label="Settings">⚙️</button></header>
+<main>
+ <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date"><button id="next" aria-label="Next day">›</button><button id="goToday" class="chip">Today</button></div>
+ <section class="card hero">
+  <div class="ring"><svg width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="94" fill="none" stroke="var(--line)" stroke-width="18"/><circle id="arc" cx="110" cy="110" r="94" fill="none" stroke="var(--ok)" stroke-width="18" stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="590.6" style="transition:stroke-dashoffset .8s,stroke .4s"/></svg>
+   <div class="mid"><div class="big" id="left">–</div><div class="sub" id="leftLbl">kcal left</div><div class="sub" id="of"></div></div></div>
+  <div>
+   <div class="mrow"><span>Protein</span><div class="bar"><i id="bP" style="background:#2563eb"></i></div><b id="tP"></b></div>
+   <div class="mrow"><span>Carbs</span><div class="bar"><i id="bC" style="background:#d97706"></i></div><b id="tC"></b></div>
+   <div class="mrow"><span>Fat</span><div class="bar"><i id="bF" style="background:#db2777"></i></div><b id="tF"></b></div>
+   <div class="mrow"><span>Fibre</span><div class="bar"><i id="bFi" style="background:#16a34a"></i></div><b id="tFi"></b></div>
+   <div class="note" id="insight" style="margin-top:12px"></div>
+   <div style="margin-top:10px"><button class="btn sec" id="coach">✨ Ask AI what to eat next</button></div>
+   <div class="tip" id="coachOut" style="margin-top:10px"></div>
+  </div>
+ </section>
+ <section class="card"><h2>Meals</h2><div id="meals"></div></section>
+ <div class="grid2">
+  <section class="card"><h2>Running total vs target</h2><div class="chartbox"><canvas id="cRun"></canvas></div></section>
+  <section class="card"><h2>Calories by meal</h2><div class="chartbox"><canvas id="cMeal"></canvas></div></section>
+ </div>
+ <section class="card"><h2>Last 7 days</h2><div class="chartbox"><canvas id="c7"></canvas></div></section>
+</main>
+<button class="btn fab" id="add">＋ Add meal</button>
+<dialog id="addDlg"><div class="in">
+ <h2 style="margin:0;color:var(--ink)">Add a meal</h2>
+ <div class="chips" id="mealType"></div>
+ <label class="photo" id="photoBox"><span id="photoHint">📷 Tap to add a photo (optional)</span><img id="photoImg" hidden><input id="photo" type="file" accept="image/*" hidden></label>
+ <label>Describe it (quantities help a lot, say "raw"/"cooked")<textarea id="desc" placeholder="e.g. 2 rotis, 1 katori dal, 100g paneer bhurji with 1 tsp oil"></textarea></label>
+ <div class="row2"><label>Date<input type="date" id="mDate"></label><label>Time<input type="time" id="mTime"></label></div>
+ <div id="result" hidden>
+  <h2 style="margin:6px 0 4px;color:var(--ink)" id="rName"></h2><div id="rItems"></div>
+  <div class="tot"><span>Total</span><span id="rTot"></span></div><div class="note" id="rNote"></div>
+ </div>
+ <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+  <button class="btn sec" id="cancelAdd">Cancel</button><button class="btn sec" id="manual">Enter manually</button>
+  <button class="btn" id="estimate">✨ Estimate with AI</button><button class="btn" id="save" hidden>Save to log</button>
+ </div>
+</div></dialog>
+<dialog id="settingsDlg"><form method="dialog"><h2 style="margin:0;color:var(--ink)">Settings</h2>
+<div class="row2"><label>Daily calorie target<input id="sTarget" type="number" inputmode="numeric"></label><label>Protein target (g)<input id="sProtein" type="number" inputmode="numeric"></label></div>
+<label>Maintenance calories (to estimate deficit)<input id="sMaint" type="number" inputmode="numeric"></label>
+<label>App PIN (only if you set APP_PIN on Netlify)<input id="sPin" type="password" autocomplete="off"></label>
+<div class="chips"><button class="chip" id="exportBtn" type="button">Export backup</button><label class="chip" style="display:inline-block;cursor:pointer">Import backup<input id="importFile" type="file" accept=".json" hidden></label><button class="chip" id="seedBtn" type="button">Add my past meals (26 Oct–21 Nov)</button><button class="chip" id="wipeBtn" type="button" style="color:var(--over)">Delete all</button></div>
+<div class="actions" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" id="closeSettings">Close</button><button class="btn" id="saveSettings">Save</button></div></form></dialog>
+<script src="vendor/chart.umd.js"></script><script src="js/store.js"></script><script src="js/ui.js"></script><script src="js/charts.js"></script><script src="js/today.js"></script></body></html>

@@ -1,11 +1,11 @@
 // Netlify Function: sends meal photos/descriptions to an OpenRouter model.
 // The API key never reaches the browser. Set in Netlify > Site configuration > Environment variables:
-//   OPENROUTER_API_KEY (required), OPENROUTER_MODEL (optional, default google/gemma-4-31b-it:free),
+//   OPENROUTER_API_KEY (required), OPENROUTER_MODEL (optional, default google/gemma-4-31b-it, the paid version),
 //   APP_PIN (optional, stops strangers using your key)
 const API = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = 'google/gemma-4-31b-it:free';
-// Tried in order when the main model is busy (free models are often rate-limited by their provider).
-const DEFAULT_FALLBACKS = 'google/gemma-4-26b-a4b-it:free';
+const DEFAULT_MODEL = 'google/gemma-4-31b-it';
+// Tried in order if the main model fails (for example when credits run out).
+const DEFAULT_FALLBACKS = 'google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free';
 
 const SYSTEM = `You are a careful nutrition analyst for a person in India who is losing weight.
 Estimate calories and macros for the meal described and/or shown in the photo.
@@ -43,7 +43,7 @@ async function callModel({ key, model, fallbacks, system, text, image, wantJSON,
   if (!r.ok && wantJSON && r.status === 400) { delete body.response_format; r = await fetch(API, { method: 'POST', headers, body: JSON.stringify(body) }); }
   if (r.status === 429) {
     let why = ''; try { why = (await r.json()).error?.message || ''; } catch {}
-    throw Object.assign(new Error(`The free AI model is busy or your daily free limit is used up. Wait a minute and try again, or enter the meal manually.${why ? ` (OpenRouter: ${why.slice(0, 200)})` : ''}`), { code: 429 });
+    throw Object.assign(new Error(`The AI model is busy or your limit is used up. Wait a minute and try again, or enter the meal manually.${why ? ` (OpenRouter: ${why.slice(0, 200)})` : ''}`), { code: 429 });
   }
   if (!r.ok) throw new Error(`OpenRouter ${r.status}: ${(await r.text()).slice(0, 300)}`);
   const data = await r.json();
